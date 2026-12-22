@@ -39,8 +39,8 @@ input,textarea{font:inherit;color:var(--ink)}
 main{max-width:var(--mw,1080px);margin:0 auto;padding:18px 16px 60px}
 main.mfill{max-width:min(100%,1840px)}
 main.mwide{max-width:min(100%,1400px)}
-.page{background:var(--paper);border-radius:18px;box-shadow:0 1px 2px rgba(60,50,90,.08),0 10px 30px rgba(60,50,90,.08);padding:26px 28px 22px}
-.hd{background:var(--m);border-radius:16px;padding:16px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+.page{background-color:var(--paper);background-image:var(--pp,none);background-size:var(--ps,auto);border-radius:var(--r,18px);box-shadow:0 1px 2px rgba(60,50,90,.08),0 10px 30px rgba(60,50,90,.08);padding:26px 28px 22px}
+.hd{background:var(--m);border-radius:var(--rh,16px);padding:16px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
 .hd small{display:block;font-weight:800;font-size:14px;color:var(--md)}
 .hd h1{margin:2px 0 6px;font-size:40px;line-height:1.05;font-weight:800}
 .hd h1 em{font-style:normal;color:var(--md);opacity:.8}
@@ -57,7 +57,7 @@ main.mwide{max-width:min(100%,1400px)}
 .pill{display:inline-block;background:var(--m);color:var(--md);font-weight:800;font-size:11px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
 .cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px}
 .aside{display:flex;flex-direction:column;gap:18px;min-width:0}
-.box{border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.box{border:1px solid var(--ln);border-radius:var(--rb,14px);padding:12px 14px}
 .mood{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-weight:800;font-size:13px;color:var(--md)}
 .dots{display:flex;gap:8px;justify-content:flex-end}
 .dots button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--md);background:#fff;font-size:12px;font-weight:700;color:var(--mut)}
@@ -129,7 +129,7 @@ main.mwide{max-width:min(100%,1400px)}
 .tb::after{display:none;content:"";display:block;height:0;border-top:1px solid var(--ln)}
 .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .mcal .wd{font-size:11px;font-weight:800;color:var(--md);text-align:center;padding:4px 0}
-.mcal div.c{min-height:var(--ch,110px);border:1px solid var(--ln);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px}
+.mcal div.c{min-height:var(--ch,110px);border:1px solid var(--ln);border-radius:var(--rc,12px);padding:6px 8px;display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px}
 .mcal div.day{background:#fff}
 .mcal div.day:focus-within{border-color:var(--md)}
 .mcal .ch{display:flex;align-items:center;gap:6px}
@@ -184,6 +184,15 @@ main.mwide{max-width:min(100%,1400px)}
 .en:hover .ecb,.en:focus-within .ecb,.en:hover .ex,.en:focus-within .ex{opacity:1}
 @media (hover:none){.en .ecb{opacity:1}.en .ex{opacity:.6}}
 .cols:has(.wcol){align-items:stretch}.wcol{display:flex;flex-direction:column}.wcol .wrow{flex:1}.wcol .wrow:last-child{border-bottom:0}
+
+.pill,.pgcfg,.today,.seg,.seg a,.seg button{border-radius:var(--rp,999px)}
+[data-hdr="1"] .hd{background:transparent;border:2px solid color-mix(in srgb,var(--md) 40%,transparent)}
+[data-hdr="2"] .hd{background:transparent;border-radius:0;border-bottom:2px solid var(--md);padding-left:2px;padding-right:2px}
+.looks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.look{display:block;text-align:left;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:9px 10px;font-weight:800;font-size:13px}
+.look small{display:block;font-weight:600;font-size:11px;color:var(--mut);margin-top:2px}
+.look.on{border-color:var(--md);box-shadow:0 0 0 2px var(--m)}
+.cfgp input[type=color].ca{width:44px;height:30px;padding:0;border:1px solid var(--ln);border-radius:8px;background:#fff}
 @media (max-width:860px){.cols,.cols:has(.mcal){grid-template-columns:minmax(0,1fr)}.page{padding:18px 14px}.hd h1{font-size:30px}.hd .mini{display:none}.tools{top:100px}.cover h1{font-size:60px}}
 @media (max-width:520px){.mcal div.c{min-height:80px;padding:4px 5px;font-size:12px}.top-in{gap:8px}.brand{width:100%}}
 </style>
@@ -213,10 +222,14 @@ let pref={h0:10,h1:22},vr={h0:10,h1:22};try{Object.assign(pref,JSON.parse(localS
 const hlab=h=>(h%12||12)+' '+(h%24<12?'AM':'PM');
 const DEF_LAB={sched:'Daily schedule',plan:'Plan',actual:'Actual',mood:'Mood',energy:'Energy',pri:'Top {n} priorities',todo:'To do',notes:'Notes',goals:'Goals',habits:'Habits'};
 const LAB_NAME={sched:'Schedule heading',plan:'Plan column',actual:'Actual column',mood:'Mood',energy:'Energy',pri:'Priorities heading',todo:'To-do heading',notes:'Notes heading',goals:'Goals heading (month)',habits:'Habits heading (week)'};
-const THEMES={month:{n:'By month'},lav:{n:'Lavender',m:'#e5dff2',md:'#6f5fa8',bg:'#ece9f3'},rose:{n:'Rose',m:'#f6dfe6',md:'#a6567a',bg:'#f6edf1'},sage:{n:'Sage',m:'#dcebdd',md:'#4f8160',bg:'#edf3ee'},sky:{n:'Sky',m:'#dbe7f5',md:'#4f79ad',bg:'#e9eff7'},peach:{n:'Peach',m:'#fbe4d3',md:'#b0683a',bg:'#f8f0ea'},slate:{n:'Slate',m:'#e1e4ea',md:'#4a5568',bg:'#eceef2'}};
-const FONTS={nunito:['Nunito',"'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif"],serif:['Serif',"Georgia,'Times New Roman',serif"],round:['Rounded',"ui-rounded,'Hiragino Maru Gothic ProN','Quicksand','Varela Round',system-ui,sans-serif"],hand:['Handwritten',"'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"],mono:['Typewriter',"ui-monospace,'Courier New',monospace"]};
+const THEMES={month:{n:'By month'},lav:{n:'Lavender',m:'#e5dff2',md:'#6f5fa8',bg:'#ece9f3'},rose:{n:'Rose',m:'#f6dfe6',md:'#a6567a',bg:'#f6edf1'},sage:{n:'Sage',m:'#dcebdd',md:'#4f8160',bg:'#edf3ee'},sky:{n:'Sky',m:'#dbe7f5',md:'#4f79ad',bg:'#e9eff7'},peach:{n:'Peach',m:'#fbe4d3',md:'#b0683a',bg:'#f8f0ea'},slate:{n:'Slate',m:'#e1e4ea',md:'#4a5568',bg:'#eceef2'},mint:{n:'Mint',m:'#d7f0ea',md:'#2f8a78',bg:'#ebf5f2'},butter:{n:'Butter',m:'#faf0c8',md:'#8f7210',bg:'#f8f4e4'},coral:{n:'Coral',m:'#fbdcd7',md:'#c4553f',bg:'#f9eeec'},ocean:{n:'Ocean',m:'#d2e8ee',md:'#1f6f87',bg:'#e6f1f4'},grape:{n:'Grape',m:'#e6d6f0',md:'#7a3f9e',bg:'#f0e8f5'},berry:{n:'Berry',m:'#f4d4e4',md:'#a02662',bg:'#f8ecf2'},mocha:{n:'Mocha',m:'#eadfd3',md:'#7a5a3e',bg:'#f3eee8'},graphite:{n:'Graphite',m:'#e6e6e6',md:'#222222',bg:'#efefef'},custom:{n:'Custom'}};
+const themeOf=c=>c.theme==='custom'?{n:'Custom',m:`color-mix(in srgb,${c.ca||'#6f5fa8'} 20%,#fff)`,md:c.ca||'#6f5fa8',bg:`color-mix(in srgb,${c.ca||'#6f5fa8'} 9%,#fff)`}:THEMES[c.theme];
+const LOOKS={pastel:{n:'Pastel',d:'Soft colors that change by month',theme:'month',font:'nunito',corner:1,paper:0,hdr:0},ink:{n:'Clean ink',d:'Black and white, sharp edges',theme:'graphite',font:'sans',corner:0,paper:0,hdr:2},dots:{n:'Dot journal',d:'Dotted paper, serif text',theme:'peach',font:'serif',corner:1,paper:1,hdr:1},grid:{n:'Study grid',d:'Graph paper, typewriter text',theme:'ocean',font:'mono',corner:0,paper:2,hdr:0},cottage:{n:'Cottage',d:'Sage green, lined paper',theme:'sage',font:'round',corner:2,paper:3,hdr:1},sunset:{n:'Sunset',d:'Warm coral, extra round',theme:'coral',font:'round',corner:2,paper:0,hdr:0}};
+const CORNERS={0:{r:'4px',rh:'4px',rb:'3px',rc:'3px',rp:'6px'},1:{r:'18px',rh:'16px',rb:'14px',rc:'12px',rp:'999px'},2:{r:'30px',rh:'28px',rb:'22px',rc:'20px',rp:'999px'}};
+const PAPERS={0:['none','auto'],1:['radial-gradient(circle,color-mix(in srgb,var(--md) 35%,transparent) 1.1px,transparent 1.4px)','22px 22px'],2:['linear-gradient(color-mix(in srgb,var(--md) 14%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--md) 14%,transparent) 1px,transparent 1px)','24px 24px'],3:['repeating-linear-gradient(transparent 0 25px,color-mix(in srgb,var(--md) 16%,transparent) 25px 26px)','auto']};
+const FONTS={nunito:['Nunito',"'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif"],serif:['Serif',"Georgia,'Times New Roman',serif"],round:['Rounded',"ui-rounded,'Hiragino Maru Gothic ProN','Quicksand','Varela Round',system-ui,sans-serif"],sans:['Clean sans',"system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"],palatino:['Palatino',"'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"],hand:['Handwritten',"'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"],mono:['Typewriter',"ui-monospace,'Courier New',monospace"]};
 const KEY0=KEY.map(k=>({...k}));
-const cfgDef=()=>({theme:'month',font:'nunito',lab:{},npri:3,ntodo:10,ngoals:5,nhab:5,ntodo_m:8,wh:62,ch:110,zd:1,zw:1,zm:1,mw:1080,mcw:4,pww:3,pwd:2,key:KEY0.map(k=>({...k}))});
+const cfgDef=()=>({theme:'month',font:'nunito',lab:{},npri:3,ntodo:10,ngoals:5,nhab:5,ntodo_m:8,wh:62,ch:110,zd:1,zw:1,zm:1,mw:1080,mcw:4,pww:3,pwd:2,corner:1,paper:0,hdr:0,ca:'#6f5fa8',key:KEY0.map(k=>({...k}))});
 const N=k=>{const c=doc('cfg'),v=c[k+'_'+(cur||'')[0]];return v!=null?v:c[k]};
 const L=k=>{const c=doc('cfg'),lb=c.lab||{};let v=lb[(cur||'')[0]+'.'+k];if(v==null||String(v).trim()==='')v=lb[k];return String(v!=null&&String(v).trim()!==''?v:DEF_LAB[k]).replace('{n}',N('npri'))};
 const fit=(a,n,v)=>{while(a.length<n)a.push(typeof v==='object'?JSON.parse(JSON.stringify(v)):v);return a.slice(0,n)};
@@ -276,7 +289,7 @@ function nav(h){
 }
 addEventListener('hashchange',route);
 /* shared pieces */
-function tint(d){const th=THEMES[doc('cfg').theme],t=(th&&th.m)?[th.m,th.md]:(TINT[d.getMonth()]||TINT[0]);app.style.setProperty('--m',t[0]);app.style.setProperty('--md',t[1]);document.documentElement.style.setProperty('--m',t[0]);document.documentElement.style.setProperty('--md',t[1])}
+function tint(d){const th=themeOf(doc('cfg')),t=(th&&th.m)?[th.m,th.md]:(TINT[d.getMonth()]||TINT[0]);app.style.setProperty('--m',t[0]);app.style.setProperty('--md',t[1]);document.documentElement.style.setProperty('--m',t[0]);document.documentElement.style.setProperty('--md',t[1])}
 function mini(y,m,sel){
   const f=new Date(y,m,1),n=new Date(y,m+1,0).getDate();let r='',row='<tr>'+'<td></td>'.repeat(f.getDay());
   for(let i=1;i<=n;i++){const d=new Date(y,m,i),isel=sel&&iso(d)===sel;
@@ -461,7 +474,8 @@ function applyCfg(){const c=doc('cfg'),r=document.documentElement.style;
   KEY.splice(0,KEY.length,...c.key.map(k=>({...k})));
   r.setProperty('--mw',c.mw>=9999?'none':c.mw+'px');r.setProperty('--mcols',{1:'minmax(0,1.7fr) minmax(0,1fr)',2:'minmax(0,3fr) minmax(0,1fr)',3:'minmax(0,1fr)',4:'minmax(0,3.4fr) minmax(0,1fr)'}[c.mcw]||'minmax(0,1.7fr) minmax(0,1fr)');r.setProperty('--wh',c.wh+'px');r.setProperty('--ch',c.ch+'px');
   r.setProperty('--font',(FONTS[c.font]||FONTS.nunito)[1]);
-  const th=THEMES[c.theme];r.setProperty('--bg',(th&&th.bg)||'#ece9f3');
+  const th=themeOf(c);r.setProperty('--bg',(th&&th.bg)||'#ece9f3');
+  {const cr=CORNERS[c.corner]||CORNERS[1],pp=PAPERS[c.paper]||PAPERS[0];r.setProperty('--r',cr.r);r.setProperty('--rh',cr.rh);r.setProperty('--rb',cr.rb);r.setProperty('--rc',cr.rc);r.setProperty('--rp',cr.rp);r.setProperty('--pp',pp[0]);r.setProperty('--ps',pp[1]);document.documentElement.dataset.hdr=c.hdr||0}
   if(tool!=='write'&&tool!=='block'&&tool!=='erase'&&!KEY.find(k=>k.id===tool))tool='write';
   if(!KEY.some(k=>k.c===blockColor))blockColor=(KEY[0]||{c:'#a9d6ec'}).c}
 function refresh(){const y=document.documentElement.scrollTop;route();document.documentElement.scrollTop=y}
@@ -480,18 +494,24 @@ const PG={d:{n:'Day',lab:['sched','plan','actual','mood','energy','pri','todo','
 const ZOOMS=[[0.9,'Compact'],[1,'Standard'],[1.15,'115%'],[1.3,'130%'],[1.5,'150%'],[1.75,'175%'],[2,'200%']];
 const selOpts=(list,cv)=>list.map(([v,n])=>`<option value="${v}" ${cv===v?'selected':''}>${n}</option>`).join('');
 function resetCfg(scope){const c=doc('cfg'),d=cfgDef();
-  if(scope==='all'){c.key.forEach(k=>{const k0=d.key.find(x=>x.id===k.id);if(k0)remap(k.c,k0.c)});c.theme=d.theme;c.font=d.font;c.mw=d.mw;c.key=d.key;return}
+  if(scope==='all'){c.key.forEach(k=>{const k0=d.key.find(x=>x.id===k.id);if(k0)remap(k.c,k0.c)});c.theme=d.theme;c.font=d.font;c.mw=d.mw;c.corner=d.corner;c.paper=d.paper;c.hdr=d.hdr;c.ca=d.ca;c.key=d.key;return}
   c.lab=c.lab||{};Object.keys(c.lab).forEach(k=>{if(k.indexOf(scope+'.')===0)delete c.lab[k]});
   ['npri','ntodo','ngoals','nhab'].forEach(k=>delete c[k+'_'+scope]);
   c[{d:'zd',w:'zw',m:'zm'}[scope]]=1;if(scope==='w'){c.wh=62;c.pww=3}if(scope==='d')c.pwd=2;if(scope==='m'){c.ch=110;c.mcw=4;c.ntodo_m=8}}
 function cfgHTML(scope){const c=doc('cfg');
   if(scope==='all'){
-    const th=Object.entries(THEMES).map(([id,t])=>`<button type="button" class="thm ${c.theme===id?'on':''}" data-th="${id}"><i style="background:${t.m?`linear-gradient(135deg,${t.m} 50%,${t.md} 50%)`:'linear-gradient(135deg,#e5dff2 25%,#6f5fa8 25% 50%,#dbe7f5 50% 75%,#4f79ad 75%)'}"></i>${t.n}</button>`).join('');
+    const th=Object.entries(THEMES).map(([id,t0])=>{const t=id==='custom'?themeOf({theme:'custom',ca:c.ca}):t0;return `<button type="button" class="thm ${c.theme===id?'on':''}" data-th="${id}"><i style="background:${t.m?`linear-gradient(135deg,${t.m} 50%,${t.md} 50%)`:'linear-gradient(135deg,#e5dff2 25%,#6f5fa8 25% 50%,#dbe7f5 50% 75%,#4f79ad 75%)'}"></i>${t.n}</button>`}).join('');
+    const lk=Object.entries(LOOKS).map(([id,l])=>`<button type="button" class="look ${c.theme===l.theme&&c.font===l.font&&c.corner===l.corner&&c.paper===l.paper&&c.hdr===l.hdr?'on':''}" data-look="${id}">${l.n}<small>${l.d}</small></button>`).join('');
     const fo=Object.entries(FONTS).map(([id,f])=>`<option value="${id}" ${c.font===id?'selected':''}>${f[0]}</option>`).join('');
     const kr=c.key.map((k,i)=>`<div class="kr"><input type="color" data-kc="${i}" value="${k.c}" aria-label="Color ${i+1}"><input data-kl="${i}" value="${esc(k.label)}" aria-label="Name ${i+1}" autocomplete="off"><button type="button" data-kd="${i}" aria-label="Remove ${esc(k.label)}">\u00d7</button></div>`).join('');
     return `<div class="cfgh"><b>All settings</b><button type="button" id="cfgx">Done</button></div>
     <p class="note">These apply to every page. Each page also has its own \u2699 button for its labels, rows and sizes.</p>
-    <h3>Look</h3><div class="thms">${th}</div><label style="margin-top:12px">Font<select data-font>${fo}</select></label>
+    <h3>Looks</h3><div class="looks">${lk}</div><p class="note">A look sets the colors, font, corners, paper and header together. Change any of them below to make your own.</p>
+    <h3>Colors</h3><div class="thms">${th}</div><label style="margin-top:12px">Custom accent color<input type="color" class="ca" data-ca value="${c.ca||'#6f5fa8'}"></label>
+    <h3>Style</h3><label>Font<select data-font>${fo}</select></label>
+    <label>Corners<select data-cs="corner">${selOpts([[0,'Sharp'],[1,'Soft'],[2,'Extra round']],c.corner)}</select></label>
+    <label>Paper<select data-cs="paper">${selOpts([[0,'Plain'],[1,'Dotted'],[2,'Graph grid'],[3,'Lined']],c.paper)}</select></label>
+    <label>Page header<select data-cs="hdr">${selOpts([[0,'Filled band'],[1,'Outline'],[2,'Minimal line']],c.hdr)}</select></label>
     <label>Page width<select data-mw>${selOpts([[1080,'Standard'],[1400,'Wide'],[9999,'Full screen']],c.mw)}</select></label>
     <h3>Color key</h3>${kr}<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="kadd" ${c.key.length>=10?'disabled':''}>+ Add color</button></div><p class="note">Changing a color recolors what you already highlighted.</p>
     <h3>Reset</h3><button type="button" id="cfgreset">Reset look, colors and width</button>`}
@@ -513,6 +533,7 @@ function openCfg(scope){
   m.addEventListener('click',e=>{
     const c=doc('cfg'),t=e.target;
     if(t===m||t.closest('#cfgx')){m.remove();return}
+    const lk=t.closest('[data-look]');if(lk){const l=LOOKS[lk.dataset.look];if(l){c.theme=l.theme;c.font=l.font;c.corner=l.corner;c.paper=l.paper;c.hdr=l.hdr;save();redo()}return}
     const th=t.closest('[data-th]');if(th){c.theme=th.dataset.th;save();redo();return}
     const kd=t.closest('[data-kd]');if(kd){const i=+kd.dataset.kd;if(c.key.length>1){c.key.splice(i,1);save();redo()}return}
     if(t.closest('#kadd')){if(c.key.length<10){c.key.push({id:'k'+Date.now().toString(36),label:'New category',c:'#d9d9d9'});save();redo()}return}
@@ -520,13 +541,15 @@ function openCfg(scope){
   });
   m.addEventListener('input',e=>{
     const c=doc('cfg'),t=e.target;
-    if(t.dataset.lab){c.lab=c.lab||{};c.lab[scope+'.'+t.dataset.lab]=t.value;save()}
+    if(t.dataset.ca!==undefined){c.ca=t.value;c.theme='custom';save()}
+    else if(t.dataset.lab){c.lab=c.lab||{};c.lab[scope+'.'+t.dataset.lab]=t.value;save()}
     else if(t.dataset.kc!==undefined){const k=c.key[+t.dataset.kc];remap(k.c,t.value);k.c=t.value;save()}
     else if(t.dataset.kl!==undefined){c.key[+t.dataset.kl].label=t.value;save()}
   });
   m.addEventListener('change',e=>{
     const c=doc('cfg'),t=e.target;
     if(t.dataset.font!==undefined){c.font=t.value;save()}
+    else if(t.dataset.cs){c[t.dataset.cs]=+t.value;save();redo()}
     else if(t.dataset.zoom){c[t.dataset.zoom]=+t.value;save()}
     else if(t.dataset.mw!==undefined){c.mw=+t.value;save()}
     else if(t.dataset.size){c[t.dataset.size]=+t.value;save()}
