@@ -38,6 +38,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .sv{font-size:12px;color:var(--mut);min-width:90px;text-align:right}
 main{max-width:var(--mw,1080px);margin:0 auto;padding:18px 16px 60px}
 main.mfill{max-width:min(100%,1840px)}
+main.mwide{max-width:min(100%,1400px)}
 .page{background:var(--paper);border-radius:18px;box-shadow:0 1px 2px rgba(60,50,90,.08),0 10px 30px rgba(60,50,90,.08);padding:26px 28px 22px}
 .hd{background:var(--m);border-radius:16px;padding:16px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
 .hd small{display:block;font-weight:800;font-size:14px;color:var(--md)}
@@ -215,7 +216,7 @@ const LAB_NAME={sched:'Schedule heading',plan:'Plan column',actual:'Actual colum
 const THEMES={month:{n:'By month'},lav:{n:'Lavender',m:'#e5dff2',md:'#6f5fa8',bg:'#ece9f3'},rose:{n:'Rose',m:'#f6dfe6',md:'#a6567a',bg:'#f6edf1'},sage:{n:'Sage',m:'#dcebdd',md:'#4f8160',bg:'#edf3ee'},sky:{n:'Sky',m:'#dbe7f5',md:'#4f79ad',bg:'#e9eff7'},peach:{n:'Peach',m:'#fbe4d3',md:'#b0683a',bg:'#f8f0ea'},slate:{n:'Slate',m:'#e1e4ea',md:'#4a5568',bg:'#eceef2'}};
 const FONTS={nunito:['Nunito',"'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif"],serif:['Serif',"Georgia,'Times New Roman',serif"],round:['Rounded',"ui-rounded,'Hiragino Maru Gothic ProN','Quicksand','Varela Round',system-ui,sans-serif"],hand:['Handwritten',"'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"],mono:['Typewriter',"ui-monospace,'Courier New',monospace"]};
 const KEY0=KEY.map(k=>({...k}));
-const cfgDef=()=>({theme:'month',font:'nunito',lab:{},npri:3,ntodo:10,ngoals:5,nhab:5,ntodo_m:8,wh:62,ch:110,zd:1,zw:1,zm:1,mw:1080,mcw:4,key:KEY0.map(k=>({...k}))});
+const cfgDef=()=>({theme:'month',font:'nunito',lab:{},npri:3,ntodo:10,ngoals:5,nhab:5,ntodo_m:8,wh:62,ch:110,zd:1,zw:1,zm:1,mw:1080,mcw:4,pww:3,pwd:2,key:KEY0.map(k=>({...k}))});
 const N=k=>{const c=doc('cfg'),v=c[k+'_'+(cur||'')[0]];return v!=null?v:c[k]};
 const L=k=>{const c=doc('cfg'),lb=c.lab||{};let v=lb[(cur||'')[0]+'.'+k];if(v==null||String(v).trim()==='')v=lb[k];return String(v!=null&&String(v).trim()!==''?v:DEF_LAB[k]).replace('{n}',N('npri'))};
 const fit=(a,n,v)=>{while(a.length<n)a.push(typeof v==='object'?JSON.parse(JSON.stringify(v)):v);return a.slice(0,n)};
@@ -436,7 +437,7 @@ function sizeEns(root){(root||app).querySelectorAll('.en textarea').forEach(t=>{
 function enParse(el){const q=el.dataset.en||el.dataset.enc||el.dataset.enx;const [kind,key,i]=q.split('|');return {kind,key:kind==='w'?+key:key,i:+i,box:el.closest('.ens')}}
 function enRender(box,focusI,end){const [kind,key]=box.dataset.ens.split('|');box.innerHTML=entHTML(kind,kind==='w'?+key:key);sizeEns(box);
   if(focusI!=null){const t=box.querySelectorAll('textarea')[focusI];if(t){t.focus();if(end){t.setSelectionRange(t.value.length,t.value.length)}}}}
-new MutationObserver(()=>{const mm=document.querySelector('main');if(mm)mm.classList.toggle('mfill',!!cur&&cur[0]==='m'&&doc('cfg').mcw===4);sizeEns(app)}).observe(app,{childList:true});
+new MutationObserver(()=>{const mm=document.querySelector('main');if(mm){const c=doc('cfg'),t=(cur||'')[0],v=t==='m'?(c.mcw===4?3:1):t==='w'?c.pww:t==='d'?c.pwd:1;mm.classList.toggle('mfill',v===3);mm.classList.toggle('mwide',v===2)}sizeEns(app)}).observe(app,{childList:true});
 window.addEventListener('resize',()=>sizeEns(app));
 app.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.en||!cur)return;
   const {kind,key,i,box}=enParse(t),a=ents(kind,key);
@@ -473,8 +474,8 @@ function remap(from,to){if(!from||!to||from===to)return;
     ['pb','ab'].forEach(k=>(D[k]||[]).forEach(b=>{if(b.c===from){b.c=to;ch=true}}));
     if(ch)dirty.add(id)});
   clearTimeout(tmr);tmr=setTimeout(flush,700)}
-const PG={d:{n:'Day',lab:['sched','plan','actual','mood','energy','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['ntodo','To-do lines',3,20]],zoom:'zd'},
- w:{n:'Week',lab:['habits','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['nhab','Habit rows',1,8],['ntodo','To-do lines',3,20]],zoom:'zw',size:['wh','Day boxes',[[48,'Small'],[62,'Medium'],[100,'Large'],[150,'Extra large']]]},
+const PG={d:{n:'Day',lab:['sched','plan','actual','mood','energy','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['ntodo','To-do lines',3,20]],zoom:'zd',size2:['pwd','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
+ w:{n:'Week',lab:['habits','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['nhab','Habit rows',1,8],['ntodo','To-do lines',3,20]],zoom:'zw',size:['wh','Day boxes',[[48,'Small'],[62,'Medium'],[100,'Large'],[150,'Extra large']]],size2:['pww','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
  m:{n:'Month',lab:['goals','todo','notes'],rows:[['ngoals','Goal lines',1,10],['ntodo','To-do lines',3,20]],zoom:'zm',size:['ch','Day boxes',[[90,'Compact'],[110,'Regular'],[160,'Tall'],[220,'Extra tall']]],size2:['mcw','Calendar width',[[1,'Standard'],[2,'Wide'],[4,'Fill the screen (default)'],[3,'Full width (lists below)']]]}};
 const ZOOMS=[[0.9,'Compact'],[1,'Standard'],[1.15,'115%'],[1.3,'130%'],[1.5,'150%'],[1.75,'175%'],[2,'200%']];
 const selOpts=(list,cv)=>list.map(([v,n])=>`<option value="${v}" ${cv===v?'selected':''}>${n}</option>`).join('');
@@ -482,7 +483,7 @@ function resetCfg(scope){const c=doc('cfg'),d=cfgDef();
   if(scope==='all'){c.key.forEach(k=>{const k0=d.key.find(x=>x.id===k.id);if(k0)remap(k.c,k0.c)});c.theme=d.theme;c.font=d.font;c.mw=d.mw;c.key=d.key;return}
   c.lab=c.lab||{};Object.keys(c.lab).forEach(k=>{if(k.indexOf(scope+'.')===0)delete c.lab[k]});
   ['npri','ntodo','ngoals','nhab'].forEach(k=>delete c[k+'_'+scope]);
-  c[{d:'zd',w:'zw',m:'zm'}[scope]]=1;if(scope==='w')c.wh=62;if(scope==='m'){c.ch=110;c.mcw=4;c.ntodo_m=8}}
+  c[{d:'zd',w:'zw',m:'zm'}[scope]]=1;if(scope==='w'){c.wh=62;c.pww=3}if(scope==='d')c.pwd=2;if(scope==='m'){c.ch=110;c.mcw=4;c.ntodo_m=8}}
 function cfgHTML(scope){const c=doc('cfg');
   if(scope==='all'){
     const th=Object.entries(THEMES).map(([id,t])=>`<button type="button" class="thm ${c.theme===id?'on':''}" data-th="${id}"><i style="background:${t.m?`linear-gradient(135deg,${t.m} 50%,${t.md} 50%)`:'linear-gradient(135deg,#e5dff2 25%,#6f5fa8 25% 50%,#dbe7f5 50% 75%,#4f79ad 75%)'}"></i>${t.n}</button>`).join('');
