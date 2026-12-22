@@ -1,5 +1,5 @@
 // Offline support: cache the app files, and keep a copy of anything fetched (including the font).
-const CACHE = 'planner-v1';
+const CACHE = 'planner-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
