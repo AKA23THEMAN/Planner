@@ -289,7 +289,8 @@ const inR=d=>d>=START&&d<=END;
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const TINT={0:['#dbe7f5','#4f79ad'],1:['#f7dde4','#a8566f'],2:['#dde8dc','#4f8160'],3:['#e5dff2','#6f5fa8'],4:['#faeccb','#8a6a10'],5:['#fbe1d3','#a45e35'],6:['#d8ecef','#3f7f8a'],7:['#f6edc4','#857021'],8:['#dde8dc','#4f8160'],9:['#fbe1d3','#a45e35'],10:['#e8e0d6','#7a6047'],11:['#e5dff2','#6f5fa8']};
-const KEY=[{id:'work',label:'Work / internships',c:'#a9d6ec'},{id:'learn',label:'Learning',c:'#b9aee0'},{id:'errand',label:'Errands & chores',c:'#a8ddc8'},{id:'faith',label:'Faith',c:'#eef09e'},{id:'meals',label:'Meals',c:'#ffa447'},{id:'health',label:'Health',c:'#ff6fa3'}];
+const KEY=[{id:'c1',label:'ISAN 3350',c:'#ff8fb4'},{id:'c2',label:'MKT 3370',c:'#ffab70'},{id:'c3',label:'ISAN 3325',c:'#d6b3d8'},{id:'c4',label:'ISAN 4328',c:'#b5d38c'},{id:'c5',label:'ISAN 3348',c:'#a9cfe9'},{id:'work',label:'Work / Internships',c:'#b6e2cc'},{id:'faith',label:'Faith',c:'#f5e64a'},{id:'meals',label:'Meals',c:'#ffc554'},{id:'health',label:'Health',c:'#ff858c'},{id:'personal',label:'Personal',c:'#bdb7e0'}];
+const KEYMIG=[['#a9d6ec','#b6e2cc'],['#b9aee0','#d6b3d8'],['#a8ddc8','#bdb7e0'],['#eef09e','#f5e64a'],['#ffa447','#ffc554'],['#ff6fa3','#ff858c']];
 const lbl=i=>{const h=i>>1,hh=h%12||12;return i%2?hh+':30':hh+':00 '+(h%24<12?'AM':'PM')};
 let pref={h0:10,h1:22},vr={h0:10,h1:22};try{Object.assign(pref,JSON.parse(localStorage.getItem('planner-range')||'{}'))}catch(e){}
 const hlab=h=>(h%12||12)+' '+(h%24<12?'AM':'PM');
@@ -853,6 +854,7 @@ addEventListener('keydown',e=>{
   const d=parse(cur.slice(2)),n=e.key==='ArrowLeft'?addD(d,-1):e.key==='ArrowRight'?addD(d,1):null;
   if(n&&inR(n)){e.preventDefault();location.hash='d-'+iso(n)}
 });
+(function(){const c=doc('cfg');if(c.kv!==2){c.key=KEY0.map(k=>({...k}));c.kv=2;touch('cfg');KEYMIG.forEach(([a,b])=>remap(a,b))}})();
 applyCfg();initCfg();route();status('Saved on this device');
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
