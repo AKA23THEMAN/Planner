@@ -266,6 +266,9 @@ main.mwide{max-width:min(100%,1400px)}
 .st-rej,.st-wd{opacity:.6}
 .tr2.tk::before{background:var(--md);opacity:.35}.tr2.tk.done{opacity:.55}.tr2.tk.done .cn{text-decoration:line-through}
 .tmi.fq{width:auto}.fm{font-size:11px;font-weight:800;color:var(--mut);display:flex;align-items:center;gap:4px}.fm .tmi{width:140px}.fm.need{color:#a23b3b}.fm.need .tmi{border-color:#e3a5a5}
+.mcls{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.mcls i{width:15px;height:5px;border-radius:3px;flex:none}
+.mcal div.c.day{display:flex;flex-direction:column}
 @media (max-width:860px){.dlr{grid-template-columns:22px minmax(0,1fr) 26px}.dlr .dtxw{grid-column:2/4}.cols,.cols:has(.mcal){grid-template-columns:minmax(0,1fr)}.page{padding:18px 14px}.hd h1{font-size:30px}.hd .mini{display:none}.tools{top:100px}.cover h1{font-size:60px}}
 @media (max-width:520px){.mcal div.c{min-height:80px;padding:4px 5px;font-size:12px}.top-in{gap:8px}.brand{width:100%}}
 </style>
@@ -521,6 +524,9 @@ app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[da
   if(b.dataset.tadd){const k=b.dataset.tadd;T[k].push(k==='apps'?{co:'',ro:'',st:'app',ad:iso(new Date()),fu:'',nx:''}:{t:'',org:'',st:'todo',d:''});touch('trk');viewTrk();
     const q=app.querySelectorAll(`[data-tk^="${k}.${T[k].length-1}."]`);if(q.length)q[0].focus()}
   else{const [k,i]=b.dataset.tdel.split('.');T[k].splice(+i,1);touch('trk');viewTrk()}});
+function monthCls(ds){const Sm=S.sem;if(!Sm||!inSem(Sm,ds))return'';const wd=parse(ds).getDay();
+  const r=semItems(Sm).filter(x=>x.k==='c'&&x.d7[wd]&&occurs(x,ds)).sort((a,b)=>(tmin(a.s)??9999)-(tmin(b.s)??9999));if(!r.length)return'';
+  return `<div class="mcls">${r.map(x=>`<i style="background:${x.col}" title="${esc(x.title)}"></i>`).join('')}</div>`}
 function viewSem(){
   cur='';const Sm=doc('sem');tint(todayDay());
   const t0=iso(new Date());
@@ -598,7 +604,7 @@ function viewMonth(ym){
   for(let i=1;i<=n;i++){const d=new Date(y,m,i),a=inR(d),t=iso(d)===today;
     const num=t?`<span class="today-n">${i}</span>`:`<span>${i}</span>`;
     const k=iso(d),dc=(M.cc||{})[k]||'';
-    cells+=a?`<div class="c day"><div class="ch"><a class="dn" href="#d-${k}" aria-label="Open ${MN[m]} ${i}">${num}</a><div class="dd">${used(k)}</div></div><div class="ens" data-ens="m|${k}">${entHTML('m',k)}</div></div>`:`<div class="c dim">${num}</div>`}
+    cells+=a?`<div class="c day"><div class="ch"><a class="dn" href="#d-${k}" aria-label="Open ${MN[m]} ${i}">${num}</a><div class="dd">${used(k)}</div></div><div class="ens" data-ens="m|${k}">${entHTML('m',k)}</div>${monthCls(k)}</div>`:`<div class="c dim">${num}</div>`}
   const pd=new Date(y,m-1,1),nd=new Date(y,m+1,1),pm=new Date(y,m,0)>=START?'m-'+pd.getFullYear()+'-'+pad(pd.getMonth()+1):null,nm=nd<=END?'m-'+nd.getFullYear()+'-'+pad(nd.getMonth()+1):null;
   app.innerHTML=`<section class="page" aria-label="${MN[m]} ${y}">
   <header class="hd"><div><small>Month</small><h1>${MN[m]}<em> ${y}</em></h1>
