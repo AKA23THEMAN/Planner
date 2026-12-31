@@ -277,6 +277,14 @@ main.mwide{max-width:min(100%,1400px)}
 .prow b{align-self:stretch;display:flex;align-items:center;padding-left:10px;font-size:13px;font-weight:800;color:#1d1d21}.prow .ln{margin:4px 4px 6px 6px;min-width:0;width:auto;font-size:14px}
 .prow button,.gwk button{border:1.4px solid #8f8f9b;border-radius:5px;background:#fff;color:#4d4d57;padding:0;cursor:pointer;font:600 12px var(--font)}.prow button{height:26px}
 .prow button.on,.gwk button.on{background:var(--c);color:#1d1d21}.prow button:focus-visible,.gwk button:focus-visible{outline:2px solid var(--md);outline-offset:2px}
+.rev{margin-top:26px;padding-top:20px;border-top:2px solid var(--m);display:flex;flex-direction:column;gap:14px;align-items:stretch}.rev>.pill{align-self:flex-start;margin:0;font-size:14px;padding:5px 14px}.revn{margin:0;font-size:14px;color:var(--mut)}
+.revg{max-width:760px}.revt .notes{min-height:104px}.wins ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wins li{display:grid;grid-template-columns:112px 1fr;gap:12px;font-size:14px}.wins a{color:var(--md);font-weight:700}.wins span:not(.pill){white-space:pre-wrap;overflow-wrap:anywhere}.rates{display:flex;flex-direction:column;gap:10px}.rate{display:grid;grid-template-columns:108px 1fr;gap:12px;align-items:center}.rate b{border-radius:7px;text-align:center;font-size:13px;font-weight:800;color:#1d1d21;padding:8px 0}.rate>div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.rate button,.foc button{border:1.4px solid #8f8f9b;border-radius:6px;background:#fff;color:#4d4d57;font:700 13px var(--font);height:34px;padding:0;cursor:pointer}.rate button.on,.foc button.on{background:var(--c);color:#1d1d21;border-color:#55555f}.rate button:focus-visible,.foc button:focus-visible{outline:2px solid var(--md);outline-offset:2px}
+.revt{display:grid;grid-template-columns:1fr 1fr;gap:28px}.foc{display:flex;flex-wrap:wrap;gap:8px}.foc button{padding:0 16px}.focm{text-align:right}.focm small{display:block;margin-bottom:5px}.focm b{display:inline-block;border-radius:8px;padding:6px 14px;color:#1d1d21;font-size:15px}
+@media(max-width:760px){.revt{grid-template-columns:1fr}}
+.page .tools{display:flex;flex-direction:column;align-items:stretch;gap:7px}.tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.tgrid .t{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tfun{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border-top:1px solid var(--ln);padding-top:9px;margin-top:2px}.tfun .t{min-width:84px;justify-content:center;text-align:center}
+@media(max-width:860px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .gcards{display:flex;flex-direction:column;gap:16px}.gcard{border:1px solid var(--line,#d5d5dc);border-radius:var(--rb,12px);overflow:hidden}.gcard h2{margin:0;font-size:17px;font-weight:800;color:#1d1d21;padding:6px 16px}
 .gl3{padding:10px 16px 12px}.gl3+.gl3{border-top:1px solid var(--line,#e2e2e8)}.gin{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:10px}.gin label{display:flex;align-items:flex-end;gap:8px;font-size:12px;font-weight:700;color:var(--mut)}.gin label span{white-space:nowrap;padding-bottom:5px}.gin .ln{flex:1;min-width:0;font-size:15px;color:var(--ink)}
 .gwk{display:flex;flex-wrap:wrap;gap:8px 16px}.gwk>div{display:flex;align-items:center;gap:4px}.gwk em{font-style:normal;font-size:12px;font-weight:800;margin-right:3px}.gwk button{width:32px;height:28px}.gwk button.now{border-color:var(--md);border-width:2.5px}
@@ -322,18 +330,20 @@ const PAPERS={0:['none','auto'],1:['radial-gradient(circle,color-mix(in srgb,var
 const FONTS={nunito:['Nunito',"'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif"],serif:['Serif',"Georgia,'Times New Roman',serif"],round:['Rounded',"ui-rounded,'Hiragino Maru Gothic ProN','Quicksand','Varela Round',system-ui,sans-serif"],sans:['Clean sans',"system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"],palatino:['Palatino',"'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"],hand:['Handwritten',"'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"],mono:['Typewriter',"ui-monospace,'Courier New',monospace"]};
 const KEY0=KEY.map(k=>({...k}));
 const cfgDef=()=>({theme:'month',font:'nunito',lab:{},npri:3,ntodo:10,ngoals:5,nhab:5,ntodo_m:8,wh:62,ch:110,zd:1,zw:1,zm:1,mw:1080,mcw:4,pww:3,pwd:2,corner:1,paper:0,hdr:0,ca:'#6f5fa8',key:KEY0.map(k=>({...k}))});
-const N=k=>{const c=doc('cfg'),v=c[k+'_'+(cur||'')[0]];return v!=null?v:c[k]};
+/* the week page has two to-do lists, so each starts shorter */
+const N=k=>{const c=doc('cfg'),v=c[k+'_'+(cur||'')[0]];return v!=null?v:k==='ntodo'&&(cur||'')[0]==='w'?6:c[k]};
+const tdRows=l=>{let n=N('ntodo');l.forEach((x,i)=>{if((x.t||'').trim())n=Math.max(n,i+1)});return fit(l,n,{t:'',d:false})};
 const L=k=>{const c=doc('cfg'),lb=c.lab||{};let v=lb[(cur||'')[0]+'.'+k];if(v==null||String(v).trim()==='')v=lb[k];return String(v!=null&&String(v).trim()!==''?v:DEF_LAB[k]).replace('{n}',N('npri'))};
 const fit=(a,n,v)=>{while(a.length<n)a.push(typeof v==='object'?JSON.parse(JSON.stringify(v)):v);return a.slice(0,n)};
 const arr=(n,v)=>Array.from({length:n},()=>v===undefined?'':(typeof v==='object'?JSON.parse(JSON.stringify(v)):v));
 const newCl=()=>({n:'',code:'',loc:'',d:[false,false,false,false,false],t:'',s:'',e:'',c:''});
 const blank=t=>t==='d'?{pt:arr(48),pc:arr(48),at:arr(48),ac:arr(48),mood:0,energy:0,pri:arr(3),todo:arr(10,{t:'',d:false}),notes:''}
  :t==='c'?cfgDef()
- :t==='w'?{rows:arr(7),pri:arr(3),hn:['Water','Take medicine','Check emails','',''],ph:arr(6),pd:arr(6,arr(7,false)),dc:arr(7),we:[[],[],[],[],[],[],[]],hc:arr(5,arr(7,false)),todo:arr(10,{t:'',d:false}),notes:''}
+ :t==='w'?{rows:arr(7),pri:arr(3),hn:['Water','Take medicine','Check emails','',''],ph:arr(6),pd:arr(6,arr(7,false)),ts:arr(6,{t:'',d:false}),rw:'',rc:'',dc:arr(7),we:[[],[],[],[],[],[],[]],hc:arr(5,arr(7,false)),todo:arr(10,{t:'',d:false}),notes:''}
  :t==='s'?{name:'Spring 2027',start:'',end:'',cl:Array.from({length:6},newCl),rc:[],off:[],dl:[],notes:''}
  :t==='t'?{apps:[],tasks:[],notes:''}
  :t==='g'?{p:arr(6,arr(3,{g:'',h:'',w:{}}))}
- :{goals:arr(5),todo:arr(8,{t:'',d:false}),notes:'',ct:{},cc:{},ce:{}};
+ :{goals:arr(5),todo:arr(8,{t:'',d:false}),notes:'',ct:{},cc:{},ce:{},rv:{r:arr(6,0),w:'',l:'',n:'',c:'',k:'',f:''}};
 let S={},tool='write',db=null,uid=null,dbOn=false,cur='';
 const LS='planner-2027';
 try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}
@@ -424,20 +434,15 @@ function viewDay(ds){
     rows+=`<div class="tr ${i%2?'half':'hr'}"><span>${lbl(i)}</span>${c('p')}${c('a')}</div>`;
   }
   rows+=`<div class="gl"><i class="el">${lbl(h1*2)}</i></div><div class="eod"><b>End of day</b></div>`;
-  const sc=n=>Array.from({length:5},(_,i)=>`<button type="button" data-sc="${n}" data-v="${i+1}" class="${D[n]===i+1?'on':''}" aria-label="${n} ${i+1}">${i+1}</button>`).join('');
   app.innerHTML=`<section class="page" aria-label="${DN[d.getDay()]}, ${MN[d.getMonth()]} ${d.getDate()}">
   <header class="hd"><div><small>${DN[d.getDay()]}</small><h1>${MN[d.getMonth()]} ${d.getDate()}<em>, ${d.getFullYear()}</em></h1>
   <div class="pn"><a class="${inR(pv)?'':'off'}" href="#d-${iso(pv)}">‹ Prev</a><a class="${inR(nx)?'':'off'}" href="#d-${iso(nx)}">Next ›</a><button type="button" class="pgcfg" data-pcfg="d">⚙ Day settings</button></div></div>${mini(d.getFullYear(),d.getMonth(),ds)}</header>
   <div class="tools" role="toolbar" aria-label="Highlighters">
-   <button type="button" class="t ${tool==='write'?'on':''}" data-tool="write">Write</button>
-   <button type="button" class="t ${tool==='block'?'on':''}" data-tool="block">+ Block</button>
-   ${KEY.map(k=>`<button type="button" class="t ${tool===k.id?'on':''}" data-tool="${k.id}"><s style="background:${k.c}"></s>${esc(k.label)}</button>`).join('')}
-   <button type="button" class="t ${tool==='erase'?'on':''}" data-tool="erase">Erase</button>
-   <span class="hint" id="hint"></span></div>
+   ${[KEY.filter(k=>!PIL.some(p=>p[0]===k.id)).sort((a,b)=>(a.id==='imp')-(b.id==='imp')),KEY.filter(k=>PIL.some(p=>p[0]===k.id))].map(ks=>`<div class="tgrid">${ks.map(k=>`<button type="button" class="t ${tool===k.id?'on':''}" data-tool="${k.id}"><s style="background:${k.c}"></s>${esc(k.label)}</button>`).join('')}</div>`).join('')}
+   <div class="tfun">${[['write','Write'],['block','+ Block'],['erase','Erase']].map(([id,n])=>`<button type="button" class="t ${tool===id?'on':''}" data-tool="${id}">${n}</button>`).join('')}<span class="hint" id="hint"></span></div></div>
   <div class="cols"><div class="sched ${tool==='write'?'':'paint'} ${tool==='block'?'blocking':''}" id="sched"><div class="srow"><span class="pill">${esc(L('sched'))}</span><label class="rng">Hours <select data-rng="h0" aria-label="First hour">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===vr.h0?'selected':''}>${hlab(h)}</option>`).join('')}</select> to <select data-rng="h1" aria-label="Last hour">${Array.from({length:24},(_,h)=>`<option value="${h+1}" ${h+1===vr.h1?'selected':''}>${hlab(h+1)}</option>`).join('')}</select></label></div>
    <div class="tb"><div class="th"><span></span><b>${esc(L('plan'))}</b><b>${esc(L('actual'))}</b></div>${rows}${lay(D,'p')}${lay(D,'a')}</div></div>
   <div class="aside">${offBox(ds)}${classBox(ds)}${dueBox(ds)}
-   <div class="box mood"><span>${esc(L('mood'))}</span><div class="dots">${sc('mood')}</div><span>${esc(L('energy'))}</span><div class="dots">${sc('energy')}</div></div>
    <div><span class="pill">${esc(L('pri'))}</span>${pris(fit(D.pri,N('npri'),''))}</div>
    <div><span class="pill">${esc(L('todo'))}</span>${todos('todo',fit(D.todo,N('ntodo'),{t:'',d:false}))}</div>
    <div><span class="pill">${esc(L('notes'))}</span><textarea class="notes" data-p="notes" aria-label="Notes">${esc(D.notes)}</textarea></div></div></div>
@@ -622,10 +627,25 @@ function viewWeek(ds){
   <div class="pn"><a class="${addD(pv,6)>=START?'':'off'}" href="#w-${iso(pv)}">‹ Prev</a><a class="${nx<=END?'':'off'}" href="#w-${iso(nx)}">Next ›</a><button type="button" class="pgcfg" data-pcfg="w">⚙ Week settings</button></div></div></header>
   <div class="cols"><div class="wleft"><div class="wcol">${rows}</div>${habitBox(W)}</div><div class="aside">${weekClsBox(s)}
    <div><span class="pill">${esc(L('pri'))}</span>${pris(fit(W.pri,N('npri'),''))}</div>
-   <div><span class="pill">${esc(L('todo'))}</span>${todos('todo',fit(W.todo,N('ntodo'),{t:'',d:false}))}</div>
+   <div><span class="pill">School to-do</span>${todos('ts',tdRows(W.ts))}</div>
+   <div><span class="pill">Personal to-do</span>${todos('todo',tdRows(W.todo))}</div>
    <div><span class="pill">${esc(L('notes'))}</span><textarea class="notes" data-p="notes" aria-label="Notes">${esc(W.notes)}</textarea></div></div></div>
+  <section class="rev"><span class="pill">Week in review</span><p class="revn">Two minutes at the end of the week. Your wins also show up in the monthly review.</p><div class="revt wkrv">${rvt('rw','This week’s win',W.rw)}${rvt('rc','What to change next week',W.rc)}</div></section>
   <div class="foot"><a href="#m-${mid.getFullYear()}-${pad(mid.getMonth()+1)}">${MN[mid.getMonth()]} ${mid.getFullYear()}</a><span></span></div></section>`;
 }
+/* monthly review: rate six pillars 1-10 */
+const prevRv=ym=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1),M=S['m-'+d.getFullYear()+'-'+pad(d.getMonth()+1)];return M&&M.rv?{m:MN[d.getMonth()],rv:M.rv}:null};
+const rvt=(p,n,v)=>`<label><span class="pill">${n}</span><textarea class="notes" data-p="${p}" rows="3">${esc(v)}</textarea></label>`;
+function winList(ym){const o=[];for(let d=sunday(addD(new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1),6));iso(d).slice(0,7)===ym;d=addD(d,7)){const W=S['w-'+iso(d)],t=W&&(W.rw||'').trim();if(t)o.push(`<li><a href="#w-${iso(d)}">Week of ${MN[d.getMonth()].slice(0,3)} ${d.getDate()}</a><span>${esc(t)}</span></li>`)}
+  return o.length?`<div class="box wins"><span class="pill">Your weekly wins</span><ul>${o.join('')}</ul></div>`:''}
+function reviewBox(M,ym){const rv=M.rv,nm=MN[+ym.slice(5,7)%12];return `<section class="rev"><span class="pill">${MN[+ym.slice(5,7)-1]} review</span><p class="revn">Fill this in at the end of the month. Rate how each pillar went, from 1 to 10.</p>
+  <div class="revg"><div class="rates">${PIL.map(([,n,c],i)=>`<div class="rate" role="group" aria-label="${n}"><b style="background:${c}">${n}</b><div>${Array.from({length:10},(_,v)=>`<button type="button" data-rv="${i}.${v+1}" style="--c:${c}" class="${v<rv.r[i]?'on':''}" aria-pressed="${rv.r[i]===v+1}" aria-label="${n} ${v+1}">${v+1}</button>`).join('')}</div></div>`).join('')}</div></div>
+  ${winList(ym)}<div class="revt">${rvt('rv.w','Biggest wins',rv.w)}${rvt('rv.l','What I learned',rv.l)}${rvt('rv.n','What didn’t get done, and why',rv.n)}${rvt('rv.c','What I’ll change next month',rv.c)}${rvt('rv.k','Looking forward to',rv.k)}</div>
+  <div><span class="pill">Focus pillar for ${nm}</span><div class="foc">${PIL.map(([id,n,c])=>`<button type="button" data-foc="${id}" style="--c:${c}" class="${rv.f===id?'on':''}" aria-pressed="${rv.f===id}">${n}</button>`).join('')}</div></div></section>`}
+app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rv],[data-foc]');if(!b)return;const rv=doc(cur).rv;
+  if(b.dataset.rv){const [i,v]=b.dataset.rv.split('.').map(Number);rv.r[i]=rv.r[i]===v?0:v;b.parentNode.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j<rv.r[i]);x.setAttribute('aria-pressed',rv.r[i]===j+1)})}
+  else{rv.f=rv.f===b.dataset.foc?'':b.dataset.foc;b.parentNode.querySelectorAll('button').forEach(x=>{const on=x.dataset.foc===rv.f;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+  touch(cur)});
 function viewMonth(ym){
   const y=+ym.slice(0,4),m=+ym.slice(5,7)-1;
   if(new Date(y,m+1,0)<START||new Date(y,m,1)>END){location.hash='m-'+todayDay().getFullYear()+'-'+pad(todayDay().getMonth()+1);return}
@@ -639,11 +659,12 @@ function viewMonth(ym){
   const pd=new Date(y,m-1,1),nd=new Date(y,m+1,1),pm=new Date(y,m,0)>=START?'m-'+pd.getFullYear()+'-'+pad(pd.getMonth()+1):null,nm=nd<=END?'m-'+nd.getFullYear()+'-'+pad(nd.getMonth()+1):null;
   app.innerHTML=`<section class="page" aria-label="${MN[m]} ${y}">
   <header class="hd"><div><small>Month</small><h1>${MN[m]}<em> ${y}</em></h1>
-  <div class="pn"><a class="${pm?'':'off'}" href="#${pm||''}">‹ Prev</a><a class="${nm?'':'off'}" href="#${nm||''}">Next ›</a><button type="button" class="pgcfg" data-pcfg="m">⚙ Month settings</button></div></div></header>
+  <div class="pn"><a class="${pm?'':'off'}" href="#${pm||''}">‹ Prev</a><a class="${nm?'':'off'}" href="#${nm||''}">Next ›</a><button type="button" class="pgcfg" data-pcfg="m">⚙ Month settings</button></div></div>${(()=>{const q=prevRv(ym),f=q&&PIL.find(x=>x[0]===q.rv.f);return f?`<div class="focm"><small>This month’s focus</small><b style="background:${f[2]}">${f[1]}</b></div>`:''})()}</header>
   <div class="cols"><div class="mcal">${cells}</div><div class="aside">
    <div><span class="pill">${esc(L('goals'))}</span>${lines(cur,'goals',fit(M.goals,N('ngoals'),''),'Goal')}</div>
    <div><span class="pill">${esc(L('todo'))}</span>${todos('todo',fit(M.todo,N('ntodo'),{t:'',d:false}))}</div>
    <div><span class="pill">${esc(L('notes'))}</span><textarea class="notes" data-p="notes" aria-label="Notes">${esc(M.notes)}</textarea></div></div></div>
+  ${reviewBox(M,ym)}
   <div class="foot"><span>Type in any day. Tap a date to open that day. Tap the small circle on an entry to highlight it.</span><span></span></div></section>`;
 }
 /* input */
@@ -750,8 +771,8 @@ function remap(from,to){if(!from||!to||from===to)return;
     ['pb','ab'].forEach(k=>(D[k]||[]).forEach(b=>{if(b.c===from){b.c=to;ch=true}}));
     if(ch)dirty.add(id)});
   clearTimeout(tmr);tmr=setTimeout(flush,700)}
-const PG={d:{n:'Day',lab:['sched','plan','actual','mood','energy','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['ntodo','To-do lines',3,20]],zoom:'zd',size2:['pwd','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
- w:{n:'Week',lab:['habits','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['ntodo','To-do lines',3,20]],zoom:'zw',size:['wh','Day boxes',[[48,'Small'],[62,'Medium'],[100,'Large'],[150,'Extra large']]],size2:['pww','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
+const PG={d:{n:'Day',lab:['sched','plan','actual','pri','todo','notes'],rows:[['npri','Priority lines',1,6],['ntodo','To-do lines',3,20]],zoom:'zd',size2:['pwd','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
+ w:{n:'Week',lab:['habits','pri','notes'],rows:[['npri','Priority lines',1,6],['ntodo','Lines per to-do list',3,20]],zoom:'zw',size:['wh','Day boxes',[[48,'Small'],[62,'Medium'],[100,'Large'],[150,'Extra large']]],size2:['pww','Page width',[[1,'Standard'],[2,'Wide'],[3,'Fill the screen']]]},
  m:{n:'Month',lab:['goals','todo','notes'],rows:[['ngoals','Goal lines',1,10],['ntodo','To-do lines',3,20]],zoom:'zm',size:['ch','Day boxes',[[90,'Compact'],[110,'Regular'],[160,'Tall'],[220,'Extra tall']]],size2:['mcw','Calendar width',[[1,'Standard'],[2,'Wide'],[4,'Fill the screen (default)'],[3,'Full width (lists below)']]]}};
 const ZOOMS=[[0.9,'Compact'],[1,'Standard'],[1.15,'115%'],[1.3,'130%'],[1.5,'150%'],[1.75,'175%'],[2,'200%']];
 const selOpts=(list,cv)=>list.map(([v,n])=>`<option value="${v}" ${cv===v?'selected':''}>${n}</option>`).join('');
@@ -777,7 +798,7 @@ function cfgHTML(scope){const c=doc('cfg');
     <label>Page width<select data-mw>${selOpts([[1080,'Standard'],[1400,'Wide'],[9999,'Full screen']],c.mw)}</select></label>
     <h3>Color key</h3>${kr}<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="kadd" ${c.key.length>=10?'disabled':''}>+ Add color</button></div><p class="note">Changing a color recolors what you already highlighted.</p>
     <h3>Reset</h3><button type="button" id="cfgreset">Reset look, colors and width</button>`}
-  const P=PG[scope],val=k=>{const v=c[k+'_'+scope];return v!=null?v:c[k]};
+  const P=PG[scope],val=k=>{const v=c[k+'_'+scope];return v!=null?v:k==='ntodo'&&scope==='w'?6:c[k]};
   const lab=P.lab.map(k=>`<label>${LAB_NAME[k]}<input data-lab="${k}" value="${esc((c.lab||{})[scope+'.'+k]||'')}" placeholder="${esc(DEF_LAB[k])}" autocomplete="off"></label>`).join('');
   const rows=P.rows.map(([k,n,lo,hi])=>`<label>${n}<input type="number" data-n="${k}" min="${lo}" max="${hi}" value="${val(k)}"></label>`).join('');
   const size=(P.size?`<label>${P.size[1]}<select data-size="${P.size[0]}">${selOpts(P.size[2],c[P.size[0]])}</select></label>`:'')+(P.size2?`<label>${P.size2[1]}<select data-size="${P.size2[0]}">${selOpts(P.size2[2],c[P.size2[0]])}</select></label>`:'');
