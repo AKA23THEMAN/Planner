@@ -617,14 +617,11 @@ function viewWeek(ds){
   const rows=Array.from({length:7},(_,i)=>{const d=addD(s,i),a=inR(d);
     return `<div class="wrow"><div class="dl">${a?`<a href="#d-${iso(d)}">${DN[i].slice(0,3)}<b>${d.getDate()}</b></a>`:`${DN[i].slice(0,3)}<b style="opacity:.35">${d.getDate()}</b>`}<div class="dd">${a?used(iso(d)):''}</div></div>
     <div class="wmain"><div class="ens" data-ens="w|${i}">${entHTML('w',i)}</div></div></div>`}).join('');
-  const NH=N('nhab');fit(W.hn,NH,'');while(W.hc.length<NH)W.hc.push(Array(7).fill(false));
-  const hab=W.hn.slice(0,NH).map((n,i)=>`<input class="ln" data-p="hn.${i}" value="${esc(n)}" aria-label="Habit ${i+1}" placeholder="Habit" autocomplete="off">${W.hc[i].map((on,j)=>`<button type="button" data-h="${i}.${j}" class="${on?'on':''}" aria-label="${esc(n||'Habit '+(i+1))} ${DN[j]}"></button>`).join('')}`).join('');
   app.innerHTML=`<section class="page" aria-label="Week of ${MN[s.getMonth()]} ${s.getDate()}">
   <header class="hd"><div><small>Week</small><h1>${MN[s.getMonth()].slice(0,3)} ${s.getDate()} – ${e.getMonth()!==s.getMonth()?MN[e.getMonth()].slice(0,3)+' ':''}${e.getDate()}<em>, ${e.getFullYear()}</em></h1>
   <div class="pn"><a class="${addD(pv,6)>=START?'':'off'}" href="#w-${iso(pv)}">‹ Prev</a><a class="${nx<=END?'':'off'}" href="#w-${iso(nx)}">Next ›</a><button type="button" class="pgcfg" data-pcfg="w">⚙ Week settings</button></div></div></header>
   <div class="cols"><div class="wleft"><div class="wcol">${rows}</div>${habitBox(W)}</div><div class="aside">${weekClsBox(s)}
    <div><span class="pill">${esc(L('pri'))}</span>${pris(fit(W.pri,N('npri'),''))}</div>
-   ${!W.hc.some(a=>a.some(Boolean))?'':`<div><span class="pill">Earlier habits</span><div class="hab"><span></span>${'SMTWTFS'.split('').map(x=>`<span class="h">${x}</span>`).join('')}${hab}</div></div>`}
    <div><span class="pill">${esc(L('todo'))}</span>${todos('todo',fit(W.todo,N('ntodo'),{t:'',d:false}))}</div>
    <div><span class="pill">${esc(L('notes'))}</span><textarea class="notes" data-p="notes" aria-label="Notes">${esc(W.notes)}</textarea></div></div></div>
   <div class="foot"><a href="#m-${mid.getFullYear()}-${pad(mid.getMonth()+1)}">${MN[mid.getMonth()]} ${mid.getFullYear()}</a><span></span></div></section>`;
