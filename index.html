@@ -325,7 +325,7 @@ const PIL=[['phys','Physical','#ff9053'],['ment','Mental','#9ec1ef'],['soc','Soc
 const KEY=[{id:'c1',label:'ISAN 3350',c:'#ff5393'},{id:'c2',label:'MKT 3370',c:'#f5d227'},{id:'c3',label:'ISAN 3325',c:'#ba9ada'},{id:'c4',label:'ISAN 4328',c:'#c7f071'},{id:'c5',label:'ISAN 3348',c:'#7bdaeb'},...PIL.map(([id,label,c])=>({id,label,c})),{id:'imp',label:'Most important',c:'#ff6978'}];
 const KEYMIG=[['#a9d6ec','#b6e2cc'],['#b9aee0','#d6b3d8'],['#a8ddc8','#bdb7e0'],['#eef09e','#f5e64a'],['#ffa447','#ffc554'],['#ff6fa3','#ff858c']];
 const lbl=i=>{const h=i>>1,hh=h%12||12;return i%2?hh+':30':hh+':00 '+(h%24<12?'AM':'PM')};
-let pref={h0:10,h1:22},vr={h0:10,h1:22};try{Object.assign(pref,JSON.parse(localStorage.getItem('planner-range')||'{}'))}catch(e){}
+let pref={h0:8,h1:20},vr={h0:8,h1:20};try{Object.assign(pref,JSON.parse(localStorage.getItem('planner-range-2')||'{}'))}catch(e){}
 const hlab=h=>(h%12||12)+' '+(h%24<12?'AM':'PM');
 const DEF_LAB={sched:'Daily schedule',plan:'Plan',actual:'Actual',mood:'Mood',energy:'Energy',pri:'Top {n} priorities',todo:'To do',notes:'Notes',goals:'Goals',habits:'Habits'};
 const LAB_NAME={sched:'Schedule heading',plan:'Plan column',actual:'Actual column',mood:'Mood',energy:'Energy',pri:'Priorities heading',todo:'To-do heading',notes:'Notes heading',goals:'Goals heading (month)',habits:'Habits heading (week)'};
@@ -614,7 +614,7 @@ function viewGoals(){
   wk.forEach(d=>{const m=d.getMonth();if(!mo.length||mo[mo.length-1][0]!==m)mo.push([m,[]]);mo[mo.length-1][1].push(d)});
   const row=(i,j,c,n)=>{const x=G.p[i][j];return `<div class="gl3"><div class="gin"><label><span>Goal</span><input class="ln" data-p="p.${i}.${j}.g" value="${esc(x.g)}" autocomplete="off" aria-label="${n} goal ${j+1}"></label><label><span>Weekly habit</span><input class="ln" data-p="p.${i}.${j}.h" value="${esc(x.h)}" autocomplete="off" aria-label="${n} weekly habit ${j+1}"></label></div>
   <div class="gwk">${mo.map(([m,ds])=>`<div><em>${MN[m].slice(0,3)}</em>${ds.map(d=>{const k=iso(d),on=!!x.w[k];return `<button type="button" data-gw="${i}.${j}.${k}" style="--c:${c}" class="${on?'on':''} ${k===now?'now':''}" aria-pressed="${on}" aria-label="${n} habit ${j+1}, week of ${MN[m]} ${d.getDate()}">${d.getDate()}</button>`}).join('')}</div>`).join('')}</div></div>`};
-  app.innerHTML=`<section class="page goals" aria-label="Goals"><header class="hd"><div><small>${esc((S.sem&&S.sem.name)||'Spring 2027')}</small><h1>Goals + Weekly Habits</h1><div class="semsum">Color a box each week you keep the habit. You don’t have to fill every line.</div></div></header>
+  app.innerHTML=`<section class="page goals" aria-label="Goals"><header class="hd"><div><small>${esc((S.sem&&S.sem.name)||'Spring 2027')}</small><h1>Goals &amp; Weekly Habits</h1><div class="semsum">Color a box each week you keep the habit. You don’t have to fill every line.</div></div></header>
   <div class="gcards">${PIL.map(([,n,c],i)=>`<div class="gcard"><h2 style="background:${c}">${n}</h2>${[0,1,2].map(j=>row(i,j,c,n)).join('')}</div>`).join('')}</div>
   <div class="foot"><a href="#w-${iso(sunday(todayDay()))}">This week’s habit tracker</a><a href="#sem">Semester page</a></div></section>`;
 }
@@ -673,17 +673,14 @@ function viewWeek(ds){
   <div class="foot"><a href="#m-${mid.getFullYear()}-${pad(mid.getMonth()+1)}">${MN[mid.getMonth()]} ${mid.getFullYear()}</a><span></span></div></section>`;
 }
 /* monthly review: rate six pillars 1-10 */
-const prevRv=ym=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1),M=S['m-'+d.getFullYear()+'-'+pad(d.getMonth()+1)];return M&&M.rv?{m:MN[d.getMonth()],rv:M.rv}:null};
 const rvt=(p,n,v)=>`<label><span class="pill">${n}</span><textarea class="notes" data-p="${p}" rows="3">${esc(v)}</textarea></label>`;
 function winList(ym){const o=[];for(let d=sunday(addD(new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1),6));iso(d).slice(0,7)===ym;d=addD(d,7)){const W=S['w-'+iso(d)],t=W&&(W.rw||'').trim();if(t)o.push(`<li><a href="#w-${iso(d)}">Week of ${MN[d.getMonth()].slice(0,3)} ${d.getDate()}</a><span>${esc(t)}</span></li>`)}
   return o.length?`<div class="box wins"><span class="pill">Your weekly wins</span><ul>${o.join('')}</ul></div>`:''}
-function reviewBox(M,ym){const rv=M.rv,nm=MN[+ym.slice(5,7)%12];return `<section class="rev"><span class="pill">${MN[+ym.slice(5,7)-1]} review</span><p class="revn">Fill this in at the end of the month. Rate how each pillar went, from 1 to 10.</p>
+function reviewBox(M,ym){const rv=M.rv;return `<section class="rev"><span class="pill">${MN[+ym.slice(5,7)-1]} review</span><p class="revn">Fill this in at the end of the month. Rate how each pillar went, from 1 to 10.</p>
   <div class="revg"><div class="rates">${PIL.map(([,n,c],i)=>`<div class="rate" role="group" aria-label="${n}"><b style="background:${c}">${n}</b><div>${Array.from({length:10},(_,v)=>`<button type="button" data-rv="${i}.${v+1}" style="--c:${c}" class="${v<rv.r[i]?'on':''}" aria-pressed="${rv.r[i]===v+1}" aria-label="${n} ${v+1}">${v+1}</button>`).join('')}</div></div>`).join('')}</div></div>
-  ${winList(ym)}<div class="revt">${rvt('rv.w','Biggest wins',rv.w)}${rvt('rv.l','What I learned',rv.l)}${rvt('rv.n','What didn’t get done, and why',rv.n)}${rvt('rv.c','What I’ll change next month',rv.c)}${rvt('rv.k','Looking forward to',rv.k)}</div>
-  <div><span class="pill">Focus pillar for ${nm}</span><div class="foc">${PIL.map(([id,n,c])=>`<button type="button" data-foc="${id}" style="--c:${c}" class="${rv.f===id?'on':''}" aria-pressed="${rv.f===id}">${n}</button>`).join('')}</div></div></section>`}
-app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rv],[data-foc]');if(!b)return;const rv=doc(cur).rv;
+  ${winList(ym)}<div class="revt">${rvt('rv.w','Biggest wins',rv.w)}${rvt('rv.l','What I learned',rv.l)}${rvt('rv.n','What didn’t get done, and why',rv.n)}${rvt('rv.c','What I’ll change next month',rv.c)}${rvt('rv.k','Looking forward to',rv.k)}</div></section>`}
+app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rv]');if(!b)return;const rv=doc(cur).rv;
   if(b.dataset.rv){const [i,v]=b.dataset.rv.split('.').map(Number);rv.r[i]=rv.r[i]===v?0:v;b.parentNode.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j<rv.r[i]);x.setAttribute('aria-pressed',rv.r[i]===j+1)})}
-  else{rv.f=rv.f===b.dataset.foc?'':b.dataset.foc;b.parentNode.querySelectorAll('button').forEach(x=>{const on=x.dataset.foc===rv.f;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
   touch(cur)});
 function viewMonth(ym){
   const y=+ym.slice(0,4),m=+ym.slice(5,7)-1;
@@ -698,7 +695,7 @@ function viewMonth(ym){
   const pd=new Date(y,m-1,1),nd=new Date(y,m+1,1),pm=new Date(y,m,0)>=START?'m-'+pd.getFullYear()+'-'+pad(pd.getMonth()+1):null,nm=nd<=END?'m-'+nd.getFullYear()+'-'+pad(nd.getMonth()+1):null;
   app.innerHTML=`<section class="page" aria-label="${MN[m]} ${y}">
   <header class="hd"><div><small>Month</small><h1>${MN[m]}<em> ${y}</em></h1>
-  <div class="pn"><a class="${pm?'':'off'}" href="#${pm||''}">‹ Prev</a><a class="${nm?'':'off'}" href="#${nm||''}">Next ›</a><button type="button" class="pgcfg" data-pcfg="m">⚙ Month settings</button></div></div>${(()=>{const q=prevRv(ym),f=q&&PIL.find(x=>x[0]===q.rv.f);return f?`<div class="focm"><small>This month’s focus</small><b style="background:${f[2]}">${f[1]}</b></div>`:''})()}</header>
+  <div class="pn"><a class="${pm?'':'off'}" href="#${pm||''}">‹ Prev</a><a class="${nm?'':'off'}" href="#${nm||''}">Next ›</a><button type="button" class="pgcfg" data-pcfg="m">⚙ Month settings</button></div></div></header>
   <div class="cols"><div class="mcal">${cells}</div><div class="aside">
    <div><span class="pill">${esc(L('goals'))}</span>${lines(cur,'goals',fit(M.goals,N('ngoals'),''),'Goal')}</div>
    <div><span class="pill">${esc(L('todo'))}</span>${todos('todo',fit(M.todo,N('ntodo'),{t:'',d:false}))}</div>
@@ -748,7 +745,7 @@ app.addEventListener('change',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.rng||!cur)return;const D=doc(cur);
   let a=+app.querySelector('[data-rng=h0]').value,b=+app.querySelector('[data-rng=h1]').value;
   if(b<=a){if(t.dataset.rng==='h0')b=Math.min(24,a+1);else a=Math.max(0,b-1)}
-  D.h0=a;D.h1=b;pref.h0=a;pref.h1=b;try{localStorage.setItem('planner-range',JSON.stringify(pref))}catch(x){}
+  D.h0=a;D.h1=b;pref.h0=a;pref.h1=b;try{localStorage.setItem('planner-range-2',JSON.stringify(pref))}catch(x){}
   touch(cur);route();
 });
 app.addEventListener('click',e=>{
